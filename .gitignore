@@ -61,3 +61,6 @@ backend/storage/snapshots/*.parquet
 !backend/storage/snapshots/.gitkeep
 backend/storage/*.tmp
 backend/storage/sent_emails.json
+backend/storage/scheduler_config.json
+backend/storage/scheduler_history.json
+backend/storage/.scheduler.key

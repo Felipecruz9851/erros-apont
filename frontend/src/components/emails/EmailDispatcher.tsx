@@ -37,8 +37,19 @@ export const EmailDispatcher: React.FC<EmailDispatcherProps> = ({
   const [selectedContactIds, setSelectedContactIds] = useState<string[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>('');
 
-  // Status de envio por contato (contact_id -> { status, message })
-  const [sendStatuses, setSendStatuses] = useState<Record<string, { status: string; message: string }>>({});
+  // Status de envio por contato (contact_id -> { status, message, saved_to_sent, sent_folder, sent_copy_status })
+  const [sendStatuses, setSendStatuses] = useState<
+    Record<
+      string,
+      {
+        status: string;
+        message: string;
+        saved_to_sent?: boolean;
+        sent_folder?: string | null;
+        sent_copy_status?: string | null;
+      }
+    >
+  >({});
   const [isSendingBatch, setIsSendingBatch] = useState<boolean>(false);
   const [sendingContactId, setSendingContactId] = useState<string | null>(null);
 
@@ -109,7 +120,13 @@ export const EmailDispatcher: React.FC<EmailDispatcherProps> = ({
       if (item) {
         setSendStatuses((prev) => ({
           ...prev,
-          [contactId]: { status: item.status, message: item.message },
+          [contactId]: {
+            status: item.status,
+            message: item.message,
+            saved_to_sent: item.saved_to_sent,
+            sent_folder: item.sent_folder,
+            sent_copy_status: item.sent_copy_status,
+          },
         }));
       }
     } catch (err: any) {
@@ -143,7 +160,13 @@ export const EmailDispatcher: React.FC<EmailDispatcherProps> = ({
 
       const newStatuses = { ...sendStatuses };
       res.results.forEach((item: EmailSendItemResult) => {
-        newStatuses[item.contact_id] = { status: item.status, message: item.message };
+        newStatuses[item.contact_id] = {
+          status: item.status,
+          message: item.message,
+          saved_to_sent: item.saved_to_sent,
+          sent_folder: item.sent_folder,
+          sent_copy_status: item.sent_copy_status,
+        };
       });
       setSendStatuses(newStatuses);
     } catch (err: any) {
@@ -414,21 +437,34 @@ export const EmailDispatcher: React.FC<EmailDispatcherProps> = ({
 
                       <td className="p-3 text-center">
                         {sendResult ? (
-                          <span
-                            className={`inline-flex items-center px-2 py-0.5 rounded-xs text-[11px] font-medium ${
-                              sendResult.status === 'SENT'
-                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                                : sendResult.status === 'SIMULATED'
-                                ? 'bg-blue-50 text-blue-800 border border-blue-200'
-                                : 'bg-lider-dangerLight text-lider-danger border border-lider-danger/20'
-                            }`}
-                            title={sendResult.message}
-                          >
-                            {sendResult.status === 'SENT' && 'Enviado'}
-                            {sendResult.status === 'SIMULATED' && 'Simulado (OK)'}
-                            {sendResult.status === 'FAILED' && 'Falha no Envio'}
-                            {sendResult.status === 'SKIPPED_NO_ERRORS' && 'Ignorado (Sem erros)'}
-                          </span>
+                          <div className="inline-flex flex-col items-center gap-0.5">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded-xs text-[11px] font-medium ${
+                                sendResult.status === 'SENT'
+                                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                  : sendResult.status === 'SIMULATED'
+                                  ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                                  : 'bg-lider-dangerLight text-lider-danger border border-lider-danger/20'
+                              }`}
+                              title={sendResult.message}
+                            >
+                              {sendResult.status === 'SENT' &&
+                                (sendResult.saved_to_sent ? 'Enviado + Enviados' : 'Enviado')}
+                              {sendResult.status === 'SIMULATED' && 'Simulado (OK)'}
+                              {sendResult.status === 'FAILED' && 'Falha no Envio'}
+                              {sendResult.status === 'SKIPPED_NO_ERRORS' && 'Ignorado (Sem erros)'}
+                            </span>
+                            {sendResult.status === 'SENT' && sendResult.saved_to_sent && sendResult.sent_folder && (
+                              <span className="text-[10px] text-emerald-700 font-mono">
+                                Pasta: {sendResult.sent_folder}
+                              </span>
+                            )}
+                            {sendResult.status === 'SENT' && sendResult.sent_copy_status === 'FAILED' && (
+                              <span className="text-[10px] text-amber-700" title={sendResult.message}>
+                                Cópia IMAP falhou
+                              </span>
+                            )}
+                          </div>
                         ) : (
                           <span className="text-[11px] text-lider-tertiary">Pendente</span>
                         )}

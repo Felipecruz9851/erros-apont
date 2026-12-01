@@ -7,7 +7,7 @@ interface HeaderProps {
   onNavigateToEmails?: () => void;
   hasResults: boolean;
   isProcessing: boolean;
-  currentTab: 'auditoria' | 'emails' | 'contatos';
+  currentTab: 'auditoria' | 'emails' | 'agendador' | 'contatos';
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -31,6 +31,7 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="text-xs text-lider-secondary font-medium tracking-wide">
             {currentTab === 'auditoria' && 'Auditoria de Apontamentos & Estoque'}
             {currentTab === 'emails' && 'Disparo Automático de E-mails'}
+            {currentTab === 'agendador' && 'Agendador de Extração & E-mails'}
             {currentTab === 'contatos' && 'Cadastro de Destinatários & Locais'}
           </span>
         </div>

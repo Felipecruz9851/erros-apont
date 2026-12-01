@@ -15,6 +15,7 @@ if str(ROOT_DIR) not in os.environ.get("PYTHONPATH", ""):
         f"{ROOT_DIR}{os.pathsep}{current_pp}" if current_pp else str(ROOT_DIR)
     )
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
@@ -24,17 +25,30 @@ from backend.app.api.pipeline import router as pipeline_router
 from backend.app.api.results import router as results_router
 from backend.app.api.contacts import router as contacts_router
 from backend.app.api.emails import router as emails_router
+from backend.app.api.scheduler import router as scheduler_router
 from backend.app.core.config import settings
+from backend.app.services.scheduler_service import scheduler_service
 
 # Diretório de distribuição do frontend React compilado
 FRONTEND_DIST = ROOT_DIR / "frontend" / "dist"
 if not FRONTEND_DIST.exists() and (BASE_DIR / "frontend" / "dist").exists():
     FRONTEND_DIST = BASE_DIR / "frontend" / "dist"
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    await scheduler_service.start()
+    try:
+        yield
+    finally:
+        await scheduler_service.stop()
+
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="Sistema de Auditoria de Erros de Apontamento e Saldo no Local de Produção (Líder Design Style)",
+    lifespan=lifespan,
 )
 
 # Configuração de CORS para permitir acesso do frontend React
@@ -76,6 +90,11 @@ app.include_router(
     emails_router,
     prefix=f"{settings.API_V1_STR}/emails",
     tags=["Emails"],
+)
+app.include_router(
+    scheduler_router,
+    prefix=f"{settings.API_V1_STR}/scheduler",
+    tags=["Agendador"],
 )
 
 # Monta os assets estáticos gerados pelo Vite (JS, CSS, imagens)
@@ -128,6 +147,7 @@ if __name__ == "__main__":
         port=settings.PORT,
         reload=True,
         reload_dirs=[str(BASE_DIR)],
+        reload_excludes=["storage/*", "*.json", "*.pkl", "*.tmp", ".scheduler.key"],
         app_dir=str(ROOT_DIR),
     )
 

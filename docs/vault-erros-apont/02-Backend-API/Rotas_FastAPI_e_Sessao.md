@@ -21,7 +21,10 @@ tags: [codigo, backend, api, fastapi, pydantic]
 * `PUT /api/v1/contacts/{id}` / `DELETE /api/v1/contacts/{id}`: Atualiza e remove contatos.
 * `GET /api/v1/emails/summary` (`emails.py`): Retorna resumo agregado de divergências filtradas por contato e seus locais atribuídos.
 * `POST /api/v1/emails/preview` (`emails.py`): Gera prévia do assunto, saudação condicional (Bom dia/Boa tarde) e tabela de divergências do contato.
-* `POST /api/v1/emails/send` (`emails.py`): Executa disparo de e-mails em lote ou individual via SMTP ou simulação registrada.
+* `POST /api/v1/emails/send` (`emails.py`): Executa disparo de e-mails em lote ou individual via SMTP (com cópia opcional na pasta Enviados via IMAP `APPEND`) ou simulação registrada.
+* `GET /api/v1/scheduler/status` / `PUT /api/v1/scheduler/config` (`scheduler.py`): Consulta estado do agendador online, credenciais mascaradas, config IMAP e agendamentos; salva credenciais da intranet criptografadas (AES-256-GCM) e configurações IMAP.
+* `POST /api/v1/scheduler/test-intranet` / `POST /api/v1/scheduler/test-imap` (`scheduler.py`): Testa autenticação na intranet e conexão IMAP com detecção automática da pasta Enviados.
+* `POST /api/v1/scheduler/jobs`, `PUT /api/v1/scheduler/jobs/{id}`, `PATCH /api/v1/scheduler/jobs/{id}/toggle`, `DELETE /api/v1/scheduler/jobs/{id}`, `POST /api/v1/scheduler/jobs/{id}/run-now`, `GET /api/v1/scheduler/history` (`scheduler.py`): CRUD de agendamentos, disparo imediato e histórico de execuções.
 * `GET /` e `GET /{full_path:path}` (`backend/main.py`): Serve a interface Single Page Application (SPA) React compilada (`frontend/dist`), montando `/assets` e redirecionando rotas internas de navegação para `index.html`.
 
 

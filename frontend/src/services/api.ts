@@ -5,7 +5,15 @@ import {
   EmailSendPayload,
   EmailSendResponse,
   EmailSummaryResponse,
+  ImapConfig,
+  ImapTestResponse,
+  IntranetTestResponse,
   ResultsResponse,
+  SchedulerConfigUpdatePayload,
+  SchedulerHistoryEntry,
+  SchedulerJob,
+  SchedulerJobPayload,
+  SchedulerStatusResponse,
   StartPipelinePayload,
   StatusResponse,
 } from '../types';
@@ -107,6 +115,57 @@ export const emailsApi = {
   async send(payload: EmailSendPayload): Promise<EmailSendResponse> {
     const response = await api.post<EmailSendResponse>('/emails/send', payload);
     return response.data;
+  },
+};
+
+export const schedulerApi = {
+  async getStatus(): Promise<SchedulerStatusResponse> {
+    const response = await api.get<SchedulerStatusResponse>('/scheduler/status');
+    return response.data;
+  },
+
+  async updateConfig(payload: SchedulerConfigUpdatePayload): Promise<SchedulerStatusResponse> {
+    const response = await api.put<SchedulerStatusResponse>('/scheduler/config', payload);
+    return response.data;
+  },
+
+  async testIntranet(payload?: { username?: string; password?: string }): Promise<IntranetTestResponse> {
+    const response = await api.post<IntranetTestResponse>('/scheduler/test-intranet', payload || {});
+    return response.data;
+  },
+
+  async testImap(payload?: Partial<ImapConfig>): Promise<ImapTestResponse> {
+    const response = await api.post<ImapTestResponse>('/scheduler/test-imap', payload || {});
+    return response.data;
+  },
+
+  async createJob(payload: SchedulerJobPayload): Promise<SchedulerJob> {
+    const response = await api.post<SchedulerJob>('/scheduler/jobs', payload);
+    return response.data;
+  },
+
+  async updateJob(jobId: string, payload: SchedulerJobPayload): Promise<SchedulerJob> {
+    const response = await api.put<SchedulerJob>(`/scheduler/jobs/${jobId}`, payload);
+    return response.data;
+  },
+
+  async toggleJob(jobId: string, enabled?: boolean): Promise<SchedulerJob> {
+    const response = await api.patch<SchedulerJob>(`/scheduler/jobs/${jobId}/toggle`, enabled === undefined ? {} : { enabled });
+    return response.data;
+  },
+
+  async deleteJob(jobId: string): Promise<void> {
+    await api.delete(`/scheduler/jobs/${jobId}`);
+  },
+
+  async runJobNow(jobId: string): Promise<{ status: string; job_id: string; message: string }> {
+    const response = await api.post<{ status: string; job_id: string; message: string }>(`/scheduler/jobs/${jobId}/run-now`);
+    return response.data;
+  },
+
+  async getHistory(limit = 30): Promise<SchedulerHistoryEntry[]> {
+    const response = await api.get<{ items: SchedulerHistoryEntry[] }>('/scheduler/history', { params: { limit } });
+    return response.data.items;
   },
 };
 

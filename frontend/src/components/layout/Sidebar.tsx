@@ -1,13 +1,13 @@
 import React from 'react';
-import { Factory, ShieldAlert, Mail, Users, BarChart3 } from 'lucide-react';
+import { Factory, ShieldAlert, Mail, Users, BarChart3, Clock } from 'lucide-react';
 import { SummaryMetrics } from '../../types';
 
 interface SidebarProps {
   summary?: SummaryMetrics | null;
   selectedFabrica?: string;
   onSelectFabrica?: (fabrica: string) => void;
-  currentTab: 'auditoria' | 'emails' | 'contatos';
-  onSelectTab: (tab: 'auditoria' | 'emails' | 'contatos') => void;
+  currentTab: 'auditoria' | 'emails' | 'agendador' | 'contatos';
+  onSelectTab: (tab: 'auditoria' | 'emails' | 'agendador' | 'contatos') => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -66,6 +66,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Mail className="w-4 h-4 text-lider-wood flex-shrink-0" />
             <span>Envio de E-mails</span>
+          </button>
+
+          <button
+            onClick={() => onSelectTab('agendador')}
+            className={`w-full flex items-center space-x-2.5 px-3 py-2 text-xs rounded-sm transition-colors text-left ${
+              currentTab === 'agendador'
+                ? 'bg-lider-canvas font-semibold text-lider-primary border-l-2 border-lider-wood'
+                : 'text-lider-secondary hover:bg-lider-canvas/60'
+            }`}
+          >
+            <Clock className="w-4 h-4 text-lider-wood flex-shrink-0" />
+            <span>Agendador Automático</span>
           </button>
 
           <button

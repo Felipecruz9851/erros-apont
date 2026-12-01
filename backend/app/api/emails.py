@@ -47,6 +47,9 @@ class EmailSendItemResult(BaseModel):
     total_erros: int
     status: str
     message: str
+    saved_to_sent: bool = False
+    sent_folder: Optional[str] = None
+    sent_copy_status: Optional[str] = None
 
 
 class EmailSendResponse(BaseModel):

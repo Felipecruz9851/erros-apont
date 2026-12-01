@@ -7,6 +7,7 @@ import { MetricsCards } from './components/dashboard/MetricsCards';
 import { PointingErrorsTable } from './components/dashboard/PointingErrorsTable';
 import { ContactsManager } from './components/contacts/ContactsManager';
 import { EmailDispatcher } from './components/emails/EmailDispatcher';
+import { SchedulerManager } from './components/scheduler/SchedulerManager';
 import { pipelineApi } from './services/api';
 
 export default function App() {
@@ -20,7 +21,7 @@ export default function App() {
     reset,
   } = usePipeline();
 
-  const [currentTab, setCurrentTab] = useState<'auditoria' | 'emails' | 'contatos'>('auditoria');
+  const [currentTab, setCurrentTab] = useState<'auditoria' | 'emails' | 'agendador' | 'contatos'>('auditoria');
   const [selectedFabrica, setSelectedFabrica] = useState<string>('ALL');
 
   const handleExportCsv = () => {
@@ -92,7 +93,10 @@ export default function App() {
         />
       )}
 
-      {/* Aba 3: Cadastro de Contatos e Locais */}
+      {/* Aba 3: Agendador Automático */}
+      {currentTab === 'agendador' && <SchedulerManager />}
+
+      {/* Aba 4: Cadastro de Contatos e Locais */}
       {currentTab === 'contatos' && <ContactsManager />}
     </MainLayout>
   );

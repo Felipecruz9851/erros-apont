@@ -132,6 +132,9 @@ export interface EmailSendItemResult {
   total_erros: number;
   status: string;
   message: string;
+  saved_to_sent?: boolean;
+  sent_folder?: string | null;
+  sent_copy_status?: string | null;
 }
 
 export interface EmailSendPayload {
@@ -151,6 +154,7 @@ export interface EmailSendResponse {
   data_ref: string;
   total_processed: number;
   total_sent: number;
+  total_saved_to_sent?: number;
   results: EmailSendItemResult[];
 }
 
@@ -160,4 +164,117 @@ export interface EmailSummaryResponse {
   data_ref: string;
   has_results: boolean;
   contacts: ContactSummary[];
+}
+
+export interface ImapConfig {
+  save_copy_to_sent: boolean;
+  imap_host: string;
+  resolved_imap_host?: string;
+  imap_port: number;
+  imap_use_ssl: boolean;
+  imap_sent_folder: string;
+}
+
+export interface SchedulerJob {
+  id: string;
+  nome: string;
+  enabled: boolean;
+  horario: string;
+  dias_semana: number[];
+  pular_feriados: boolean;
+  dias_uteis: number;
+  tipo_filtro: 'TODOS' | 'P' | 'C';
+  send_all_contacts: boolean;
+  contact_ids: string[];
+  only_with_errors: boolean;
+  fabricas?: string[] | null;
+  last_triggered_slot?: string | null;
+  last_run_at?: string | null;
+  last_run_status?: string | null;
+  next_run_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SchedulerJobPayload {
+  nome: string;
+  enabled: boolean;
+  horario: string;
+  dias_semana: number[];
+  pular_feriados: boolean;
+  dias_uteis: number;
+  tipo_filtro: 'TODOS' | 'P' | 'C';
+  send_all_contacts: boolean;
+  contact_ids: string[];
+  only_with_errors: boolean;
+  fabricas?: string[] | null;
+}
+
+export interface SchedulerActiveRun {
+  run_id: string;
+  job_id: string;
+  job_name: string;
+  trigger: string;
+  stage: string;
+  execution_id?: string | null;
+  started_at: string;
+}
+
+export interface SchedulerStatusResponse {
+  scheduler_running: boolean;
+  enabled: boolean;
+  server_time: string;
+  has_intranet_credentials: boolean;
+  intranet_username: string;
+  smtp_configured: boolean;
+  smtp_host: string;
+  smtp_from: string;
+  smtp_user: string;
+  imap: ImapConfig;
+  active_run?: SchedulerActiveRun | null;
+  jobs: SchedulerJob[];
+}
+
+export interface SchedulerConfigUpdatePayload {
+  enabled?: boolean;
+  intranet_username?: string;
+  intranet_password?: string;
+  clear_credentials?: boolean;
+  imap?: Partial<ImapConfig>;
+}
+
+export interface SchedulerHistoryEntry {
+  run_id: string;
+  job_id: string;
+  job_name: string;
+  trigger: string;
+  started_at: string;
+  finished_at: string;
+  duration_seconds: number;
+  status: string;
+  execution_id?: string | null;
+  data_ref: string;
+  dias_uteis: number;
+  total_erros_encontrados: number;
+  total_contacts_processed: number;
+  total_emails_sent: number;
+  total_saved_to_sent: number;
+  error_message?: string | null;
+  results: EmailSendItemResult[];
+}
+
+export interface IntranetTestResponse {
+  ok: boolean;
+  username: string;
+  message: string;
+}
+
+export interface ImapTestResponse {
+  ok: boolean;
+  host: string;
+  port: number;
+  user: string;
+  detected_sent_folder?: string | null;
+  available_folders: string[];
+  message: string;
 }

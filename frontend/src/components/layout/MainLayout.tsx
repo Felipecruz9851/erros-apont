@@ -8,8 +8,8 @@ interface MainLayoutProps {
   summary?: SummaryMetrics | null;
   selectedFabrica?: string;
   onSelectFabrica?: (fabrica: string) => void;
-  currentTab: 'auditoria' | 'emails' | 'contatos';
-  onSelectTab: (tab: 'auditoria' | 'emails' | 'contatos') => void;
+  currentTab: 'auditoria' | 'emails' | 'agendador' | 'contatos';
+  onSelectTab: (tab: 'auditoria' | 'emails' | 'agendador' | 'contatos') => void;
   onNewAnalysis: () => void;
   onExportCsv?: () => void;
   onNavigateToEmails?: () => void;
